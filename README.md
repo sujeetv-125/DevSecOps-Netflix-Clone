@@ -108,21 +108,15 @@ pipeline {
 
 ---
 
-## 📸 Screenshots
-
-> Add your screenshots in a `/screenshots` folder and update the paths below.
 
 | Jenkins Pipeline | SonarQube Quality Gate |
 |:---:|:---:|
-| ![Jenkins](./screenshots/jenkins-pipeline.png) | ![SonarQube](./screenshots/sonarqube.png) |
 
 | Trivy Scan Results | Grafana Monitoring Dashboard |
 |:---:|:---:|
-| ![Trivy](./screenshots/trivy-scan.png) | ![Grafana](./screenshots/grafana-dashboard.png) |
 
 | Netflix Clone — Live App |
 |:---:|
-| ![App](./screenshots/netflix-clone-app.png) |
 
 ---
 
