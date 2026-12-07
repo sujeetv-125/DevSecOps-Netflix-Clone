@@ -9,7 +9,7 @@ pipeline {
 
     tools {
         jdk 'jdk17'
-        nodejs 'node16'
+        nodejs 'node22'
     }
 
     environment {
@@ -52,7 +52,7 @@ pipeline {
 
         stage('Install dependencies') {
             steps {
-                sh 'yarn install --frozen-lockfile'
+                sh 'corepack enable && corepack prepare yarn@1.22.22 --activate && yarn install --frozen-lockfile'
             }
         }
 
@@ -69,6 +69,19 @@ pipeline {
         stage('Trivy filesystem scan') {
             steps {
                 sh 'trivy fs --exit-code 1 --severity HIGH,CRITICAL . > trivyfs.txt'
+            }
+        }
+
+        stage('Prepare container build') {
+            steps {
+                // The pinned upstream Dockerfile uses an end-of-life Node 16 image.
+                // Upgrade the builder and make the lockfile install deterministic.
+                sh '''
+                    grep -q 'FROM node:16.17.0-alpine as builder' Dockerfile
+                    sed -i 's|FROM node:16.17.0-alpine as builder|FROM node:22-alpine AS builder|' Dockerfile
+                    grep -q 'RUN yarn install' Dockerfile
+                    sed -i 's|RUN yarn install|RUN corepack enable && corepack prepare yarn@1.22.22 --activate && yarn install --frozen-lockfile|' Dockerfile
+                '''
             }
         }
 
