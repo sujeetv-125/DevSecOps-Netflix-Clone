@@ -89,11 +89,10 @@ The Jenkinsfile currently checks out the upstream application repository on its 
 
 **Credential rotation:** A TMDB API key was previously committed directly in the Jenkinsfile. Removing it from the latest version does not remove it from Git history or copies of the repository. Rotate/revoke that key in the TMDB account, update the Jenkins Secret Text credential `TMDB_API_KEY`, and review repository history before treating the old value as safe.
 
-## Next improvements
+## Possible next improvements
 
-- Use BuildKit secret mounts or a safer application configuration strategy instead of passing secrets as Docker build arguments.
-- Make the SonarQube quality gate fail the build when policy requires it.
-- Configure Trivy exit codes and severity thresholds so findings can block deployment.
-- The pipeline upgrades the pinned upstream Docker builder from Node 16 to Node 22 and uses a frozen Yarn lockfile install. Configure a Jenkins NodeJS tool named `node22`.
+- Use BuildKit secret mounts or a safer application configuration strategy for build-time configuration.
 - Separate image build, registry push, and deployment into independently controlled stages.
-- Add tests and a reproducible local development setup.
+- Add automated tests and a reproducible local validation workflow for the pipeline logic.
+- Pin Jenkins plugins and tool versions in a documented controller/agent setup.
+- Add deployment approvals and rollback verification before production releases.
