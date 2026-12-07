@@ -6,6 +6,7 @@ pipeline{
     }
     environment {
         SCANNER_HOME=tool 'sonar-scanner'
+        TMDB_V3_API_KEY = credentials('TMDB_API_KEY')
     }
     stages {
         stage('clean workspace'){
@@ -53,7 +54,7 @@ pipeline{
             steps{
                 script{
                    withDockerRegistry(credentialsId: 'docker', toolName: 'docker'){   
-                       sh "docker build --build-arg TMDB_V3_API_KEY=AJ7AYe14eca3e76864yah319b92 -t netflix ."
+                       sh 'docker build --build-arg TMDB_V3_API_KEY="$TMDB_V3_API_KEY" -t netflix .'
                        sh "docker tag netflix sujeetv/netflix:latest "
                        sh "docker push sujeetv/netflix:latest "
                     }
