@@ -52,13 +52,13 @@ Kubernetes manifest apply
 | Container build and registry | Docker, Docker Hub |
 | Container orchestration | Kubernetes |
 
-The Jenkins agent is configured to use JDK 17 and Node.js 16, plus configured Jenkins installations for Sonar Scanner and Dependency-Check.
+The Jenkins agent is configured to use JDK 17 and Node.js 22, plus configured Jenkins installations for Sonar Scanner and Dependency-Check.
 
 ## Jenkins configuration
 
 The current pipeline expects these Jenkins tools, plugins, and credentials to be configured:
 
-- Tools: `jdk17`, `node16`, `sonar-scanner`, and `DP-Check`.
+- Tools: `jdk17`, `node22`, `sonar-scanner`, and `DP-Check`.
 - SonarQube server configuration: `sonar-server`.
 - Credentials: `Sonar-token`, `docker`, `k8s`, and a Secret Text credential with ID `TMDB_API_KEY`.
 - Plugins/steps used: Workspace Cleanup, NodeJS, SonarQube Scanner, OWASP Dependency-Check, Docker Pipeline, Kubernetes CLI, and Email Extension.
@@ -94,6 +94,6 @@ The Jenkinsfile currently checks out the upstream application repository on its 
 - Use BuildKit secret mounts or a safer application configuration strategy instead of passing secrets as Docker build arguments.
 - Make the SonarQube quality gate fail the build when policy requires it.
 - Configure Trivy exit codes and severity thresholds so findings can block deployment.
-- Upgrade the Jenkins Node.js tool and upstream Docker build image from the legacy Node 16 line after validating compatibility.
+- The pipeline upgrades the pinned upstream Docker builder from Node 16 to Node 22 and uses a frozen Yarn lockfile install. Configure a Jenkins NodeJS tool named `node22`.
 - Separate image build, registry push, and deployment into independently controlled stages.
 - Add tests and a reproducible local development setup.
