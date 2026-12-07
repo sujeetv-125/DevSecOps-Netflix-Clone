@@ -31,6 +31,15 @@ Build and push Docker image
 Trivy image scan
     |
     v
+Docker image build
+    |
+    v
+Trivy image scan (HIGH/CRITICAL findings fail the build)
+    |
+    v
+Push image to registry
+    |
+    v
 Docker container deployment
     |
     v
@@ -74,9 +83,11 @@ The Jenkinsfile currently checks out the upstream application repository on its 
 ## Security notes and current limitations
 
 - The TMDB key is now read from the Jenkins Secret Text credential `TMDB_API_KEY`; no literal key should be stored in the Jenkinsfile.
-- The Docker build currently passes the value as a build argument. Build arguments can be exposed through image metadata, build logs, or frontend bundles. Treat a browser-side TMDB key as public and restrict it in the TMDB account where possible. Do not use this pattern for private credentials.
-- The existing quality-gate step uses `abortPipeline: false`, so a failed SonarQube gate does not currently stop the pipeline.
-- Trivy output is redirected to report files, but the current commands do not set a severity threshold or explicitly fail the build on findings.
+- The Docker build currently passes the TMDB value as a build argument. Build arguments can be exposed through image metadata, build logs, or frontend bundles. Treat a browser-side TMDB key as public and restrict it in the TMDB account where possible. Do not use this pattern for private credentials.
+- The SonarQube quality gate now uses `abortPipeline: true`, so a failed gate stops the pipeline.
+- OWASP Dependency-Check is configured with `--failOnCVSS 7`.
+- Trivy filesystem and image scans now fail the pipeline on HIGH or CRITICAL findings.
+- The image is scanned locally before it is pushed to the registry.
 - The pipeline deploys to both a Docker container and Kubernetes. Review the target host and Kubernetes context before running it.
 - The Jenkinsfile includes an email notification destination. Review it and update it if needed before using the pipeline.
 
