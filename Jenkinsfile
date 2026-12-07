@@ -30,7 +30,7 @@ pipeline{
         stage("quality gate"){
            steps {
                 script {
-                    waitForQualityGate abortPipeline: false, credentialsId: 'Sonar-token' 
+                    waitForQualityGate abortPipeline: true, credentialsId: 'Sonar-token' 
                 }
             } 
         }
@@ -41,29 +41,33 @@ pipeline{
         }
         stage('OWASP FS SCAN') {
             steps {
-                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit', odcInstallation: 'DP-Check'
+                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit --failOnCVSS 7', odcInstallation: 'DP-Check'
                 dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
             }
         }
         stage('TRIVY FS SCAN') {
             steps {
-                sh "trivy fs . > trivyfs.txt"
+                sh "trivy fs --exit-code 1 --severity HIGH,CRITICAL . > trivyfs.txt"
             }
         }
-        stage("Docker Build & Push"){
+        stage("Docker Build"){
+            steps{
+                sh 'docker build --build-arg TMDB_V3_API_KEY="$TMDB_V3_API_KEY" -t netflix:ci .'
+            }
+        }
+        stage("TRIVY Image Scan"){
+            steps{
+                sh "trivy image --exit-code 1 --severity HIGH,CRITICAL netflix:ci > trivyimage.txt"
+            }
+        }
+        stage("Docker Push"){
             steps{
                 script{
-                   withDockerRegistry(credentialsId: 'docker', toolName: 'docker'){   
-                       sh 'docker build --build-arg TMDB_V3_API_KEY="$TMDB_V3_API_KEY" -t netflix .'
-                       sh "docker tag netflix sujeetv/netflix:latest "
-                       sh "docker push sujeetv/netflix:latest "
+                    withDockerRegistry(credentialsId: 'docker', toolName: 'docker'){
+                        sh "docker tag netflix:ci sujeetv/netflix:latest"
+                        sh "docker push sujeetv/netflix:latest"
                     }
                 }
-            }
-        }
-        stage("TRIVY"){
-            steps{
-                sh "trivy image sujeetv/netflix:latest > trivyimage.txt" 
             }
         }
         stage('Deploy to container'){
