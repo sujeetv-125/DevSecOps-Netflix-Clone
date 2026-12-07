@@ -25,19 +25,13 @@ Install dependencies
 OWASP Dependency-Check + Trivy filesystem scan
     |
     v
-Build and push Docker image
-    |
-    v
-Trivy image scan
-    |
-    v
-Docker image build
+Build Docker image with the browser-visible TMDB key
     |
     v
 Trivy image scan (HIGH/CRITICAL findings fail the build)
     |
     v
-Push image to registry
+Push versioned and latest image tags
     |
     v
 Docker container deployment
@@ -83,8 +77,10 @@ The Jenkinsfile currently checks out the upstream application repository on its 
 ## Security notes and current limitations
 
 - The TMDB key is now read from the Jenkins Secret Text credential `TMDB_API_KEY`; no literal key should be stored in the Jenkinsfile.
-- The Docker build currently passes the TMDB value as a build argument. Build arguments can be exposed through image metadata, build logs, or frontend bundles. Treat a browser-side TMDB key as public and restrict it in the TMDB account where possible. Do not use this pattern for private credentials.
-- The SonarQube quality gate now uses `abortPipeline: true`, so a failed gate stops the pipeline.
+- The Docker build passes the TMDB value as a build argument because the upstream Vite frontend embeds it in browser code. It is therefore a public client key, not a private server secret. Restrict it in the TMDB account where possible; never reuse this pattern for private credentials.
+- The TMDB credential is scoped to the Docker-build stage, so dependency installation scripts do not receive it.
+- The upstream application checkout is pinned to commit 0dd1f875ad06bcc25b780458fab12de3dc69e36c instead of tracking a moving branch.
+- The SonarQube quality gate uses `abortPipeline: true`, so a failed gate stops the pipeline.
 - OWASP Dependency-Check is configured with `--failOnCVSS 7`.
 - Trivy filesystem and image scans now fail the pipeline on HIGH or CRITICAL findings.
 - The image is scanned locally before it is pushed to the registry.
@@ -98,6 +94,6 @@ The Jenkinsfile currently checks out the upstream application repository on its 
 - Use BuildKit secret mounts or a safer application configuration strategy instead of passing secrets as Docker build arguments.
 - Make the SonarQube quality gate fail the build when policy requires it.
 - Configure Trivy exit codes and severity thresholds so findings can block deployment.
-- Pin the upstream application checkout to a reviewed commit instead of tracking `main`.
+- Upgrade the Jenkins Node.js tool and upstream Docker build image from the legacy Node 16 line after validating compatibility.
 - Separate image build, registry push, and deployment into independently controlled stages.
 - Add tests and a reproducible local development setup.
